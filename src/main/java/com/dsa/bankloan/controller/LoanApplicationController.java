@@ -39,7 +39,9 @@ public class LoanApplicationController {
                                   @RequestParam(required = false) String customerName,
                                   @RequestParam(required = false) String loanType,
                                   @RequestParam(required = false) String status) {
-        List<LoanApplication> list = applicationService.searchApplications(customerName, loanType, status);
+        List<LoanApplication> list = (status == null || status.trim().isEmpty())
+                ? applicationService.searchApplications(customerName, loanType)
+                : applicationService.searchApplications(customerName, loanType, status);
 
         model.addAttribute("applications", list);
         model.addAttribute("customers", customers.findAll());

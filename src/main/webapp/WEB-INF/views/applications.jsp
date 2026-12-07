@@ -55,13 +55,13 @@
 
     <section class="panel">
         <div class="section-head">
-            <h2>Application tracker</h2>
+            <h2>Search loan applications</h2>
         </div>
 
         <form method="get" action="/applications" class="form-grid">
-            <input type="text" name="customerName" value="${customerName}" placeholder="Search by customer full name">
+            <input type="text" name="customerName" value="${customerName}" placeholder="Search by customer full name" aria-label="Customer full name">
 
-            <select name="loanType">
+            <select name="loanType" aria-label="Loan type">
                 <option value="">All loan types</option>
                 <option value="PERSONAL" ${selectedLoanType == 'PERSONAL' ? 'selected' : ''}>Personal Loan</option>
                 <option value="HOME" ${selectedLoanType == 'HOME' ? 'selected' : ''}>Home Loan</option>
@@ -70,7 +70,7 @@
                 <option value="BUSINESS" ${selectedLoanType == 'BUSINESS' ? 'selected' : ''}>Business Loan</option>
             </select>
 
-            <select name="status">
+            <select name="status" aria-label="Application status">
                 <option value="">All statuses</option>
                 <option value="PENDING" ${selectedStatus == 'PENDING' ? 'selected' : ''}>Pending</option>
                 <option value="UNDER_REVIEW" ${selectedStatus == 'UNDER_REVIEW' ? 'selected' : ''}>Under review</option>
@@ -106,7 +106,16 @@
                             <tr>
                                 <td>${a.applicationId}</td>
                                 <td>${a.customer.fullName}</td>
-                                <td>${a.loanType}</td>
+                                <td>
+                                    <c:choose>
+                                        <c:when test="${a.loanType == 'PERSONAL'}">Personal Loan</c:when>
+                                        <c:when test="${a.loanType == 'HOME'}">Home Loan</c:when>
+                                        <c:when test="${a.loanType == 'CAR'}">Car Loan</c:when>
+                                        <c:when test="${a.loanType == 'EDUCATION'}">Education Loan</c:when>
+                                        <c:when test="${a.loanType == 'BUSINESS'}">Business Loan</c:when>
+                                        <c:otherwise>${a.loanType}</c:otherwise>
+                                    </c:choose>
+                                </td>
                                 <td>₹${a.loanAmount}</td>
                                 <td>${a.applicationDate}</td>
                                 <td>
