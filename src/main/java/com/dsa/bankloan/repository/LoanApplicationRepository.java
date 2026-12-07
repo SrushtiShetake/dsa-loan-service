@@ -13,6 +13,15 @@ public interface LoanApplicationRepository extends JpaRepository<LoanApplication
 
     @Query("""
             SELECT application FROM LoanApplication application
+            JOIN FETCH application.customer customer
+            WHERE :loanType IS NULL
+               OR LOWER(application.loanType) = LOWER(:loanType)
+            ORDER BY application.applicationDate DESC, application.applicationId DESC
+            """)
+    List<LoanApplication> findApplicationsByLoanType(@Param("loanType") String loanType);
+
+    @Query("""
+            SELECT application FROM LoanApplication application
             JOIN application.customer customer
             WHERE (:customerName IS NULL
                    OR LOWER(customer.fullName) LIKE LOWER(CONCAT('%', :customerName, '%')))

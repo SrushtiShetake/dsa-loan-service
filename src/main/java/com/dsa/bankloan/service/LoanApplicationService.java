@@ -15,6 +15,10 @@ public class LoanApplicationService {
         this.applications = applications;
     }
 
+    public List<LoanApplication> filterApplicationsByLoanType(String loanType) {
+        return applications.findApplicationsByLoanType(normalizeLoanType(loanType));
+    }
+
     public List<LoanApplication> searchApplications(String customerName, String loanType) {
         String normalizedName = normalize(customerName);
         String normalizedLoanType = normalizeLoanType(loanType);

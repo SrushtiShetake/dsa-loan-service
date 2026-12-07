@@ -58,11 +58,11 @@
             <h2>Search loan applications</h2>
         </div>
 
-        <form method="get" action="/applications" class="form-grid">
+        <form id="loanFilterForm" method="get" action="/applications" class="form-grid">
             <input type="text" name="customerName" value="${customerName}" placeholder="Search by customer full name" aria-label="Customer full name">
 
-            <select name="loanType" aria-label="Loan type">
-                <option value="">All loan types</option>
+            <select name="loanType" aria-label="Loan type" onchange="document.getElementById('loanFilterForm').submit()">
+                <option value="" ${empty selectedLoanType ? 'selected' : ''}>All Loans</option>
                 <option value="PERSONAL" ${selectedLoanType == 'PERSONAL' ? 'selected' : ''}>Personal Loan</option>
                 <option value="HOME" ${selectedLoanType == 'HOME' ? 'selected' : ''}>Home Loan</option>
                 <option value="CAR" ${selectedLoanType == 'CAR' ? 'selected' : ''}>Car Loan</option>
@@ -79,7 +79,6 @@
             </select>
 
             <div>
-                <button type="submit" class="btn">Search</button>
                 <a href="/applications" class="btn secondary">Reset</a>
             </div>
         </form>
@@ -87,25 +86,28 @@
         <div class="table-wrap">
             <table>
                 <tr>
-                    <th>ID</th>
-                    <th>Customer</th>
-                    <th>Loan type</th>
-                    <th>Amount</th>
-                    <th>Application date</th>
-                    <th>Status / update</th>
+                    <th>Customer ID</th>
+                    <th>Customer Name</th>
+                    <th>Email</th>
+                    <th>Mobile</th>
+                    <th>Loan Type</th>
+                    <th>Loan Amount</th>
+                    <th>Application Status</th>
                 </tr>
 
                 <c:choose>
                     <c:when test="${empty applications}">
                         <tr>
-                            <td colspan="6">No matching loan applications found. Try changing or resetting the search.</td>
+                            <td colspan="7">No customers found for the selected loan type. Please choose All Loans or another loan type.</td>
                         </tr>
                     </c:when>
                     <c:otherwise>
                         <c:forEach items="${applications}" var="a">
                             <tr>
-                                <td>${a.applicationId}</td>
+                                <td>${a.customer.customerId}</td>
                                 <td>${a.customer.fullName}</td>
+                                <td>${a.customer.email}</td>
+                                <td>${a.customer.mobile}</td>
                                 <td>
                                     <c:choose>
                                         <c:when test="${a.loanType == 'PERSONAL'}">Personal Loan</c:when>
@@ -117,7 +119,6 @@
                                     </c:choose>
                                 </td>
                                 <td>₹${a.loanAmount}</td>
-                                <td>${a.applicationDate}</td>
                                 <td>
                                     <form method="post" action="/applications/${a.applicationId}/status" class="inline-form">
                                         <select name="status">
