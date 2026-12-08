@@ -1,6 +1,8 @@
 package com.dsa.bankloan.controller;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -19,6 +21,10 @@ import com.dsa.bankloan.service.LoanApplicationService;
 
 @Controller
 public class LoanApplicationController {
+    private static final Set<String> VALID_STATUSES = Set.of(
+            "PENDING", "APPROVED", "REJECTED", "UNDER_REVIEW"
+    );
+
     private final CustomerRepository customers;
     private final AgentRepository agents;
     private final LoanApplicationRepository applications;
@@ -89,12 +95,20 @@ public class LoanApplicationController {
     public String updateStatus(@PathVariable Integer id,
                                @RequestParam String status,
                                RedirectAttributes redirect) {
-        LoanApplication application = applications.findById(id).orElseThrow();
-        if (!List.of("PENDING", "APPROVED", "REJECTED", "UNDER_REVIEW").contains(status)) {
-            throw new IllegalArgumentException("Invalid application status");
+        String normalizedStatus = status == null ? "" : status.trim().toUpperCase();
+        if (!VALID_STATUSES.contains(normalizedStatus)) {
+            redirect.addFlashAttribute("message", "Invalid application status. Please choose Pending, Under review, Approved, or Rejected.");
+            return "redirect:/applications";
         }
 
-        application.setStatus(status);
+        Optional<LoanApplication> applicationResult = applications.findById(id);
+        if (applicationResult.isEmpty()) {
+            redirect.addFlashAttribute("message", "Loan application not found.");
+            return "redirect:/applications";
+        }
+
+        LoanApplication application = applicationResult.get();
+        application.setStatus(normalizedStatus);
         applications.save(application);
         redirect.addFlashAttribute("message", "Application status updated.");
         return "redirect:/applications";

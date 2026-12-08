@@ -98,7 +98,7 @@
                 <c:choose>
                     <c:when test="${empty applications}">
                         <tr>
-                            <td colspan="7">No customers found for the selected loan type. Please choose All Loans or another loan type.</td>
+                            <td colspan="7">No applications found</td>
                         </tr>
                     </c:when>
                     <c:otherwise>

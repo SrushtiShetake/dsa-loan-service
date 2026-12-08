@@ -14,16 +14,10 @@ import lombok.Setter;
 @Entity
 @Data
 @Table(name = "customers")
-@Getter @Setter @NoArgsConstructor
+@Getter
+@Setter
+@NoArgsConstructor
 public class Customer {
-	@Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer customerId;
-    private String fullName;
-    @Column(unique = true) private String email;
-    private String mobile;
-    private String address;
-    private Double monthlyIncome;
-    
     public Integer getCustomerId() {
 		return customerId;
 	}
@@ -60,5 +54,16 @@ public class Customer {
 	public void setMonthlyIncome(Double monthlyIncome) {
 		this.monthlyIncome = monthlyIncome;
 	}
-	
+	@Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer customerId;
+
+    private String fullName;
+
+    @Column(unique = true)
+    private String email;
+
+    private String mobile;
+    private String address;
+    private Double monthlyIncome;
 }
